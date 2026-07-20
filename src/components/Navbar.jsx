@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+
+const links = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About' },
+  { to: '/services', label: 'Services' },
+  { to: '/contact', label: 'Contact' },
+]
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const location = useLocation()
+
+  const linkClass = ({ isActive }) =>
+    `text-label-md tracking-[0.3px] transition-colors duration-200 ${
+      isActive
+        ? 'text-primary font-semibold border-b-2 border-primary'
+        : 'text-on-surface-variant hover:text-primary'
+    }`
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-md shadow-sm h-[80px]">
+      <nav className="flex justify-between items-center px-margin-mobile md:px-8 w-full max-w-container-max mx-auto h-full">
+        <Link
+          to="/"
+          className="font-display text-headline-sm text-on-surface tracking-tight font-bold"
+        >
+          Lumière
+        </Link>
+
+        {/* Desktop links */}
+        <div className="hidden md:flex items-center gap-lg">
+          {links.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.to === '/'} className={linkClass}>
+              {l.label}
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-sm">
+          <Link to="/booking" className="hidden sm:inline-flex btn-primary h-[44px] px-6">
+            Book Now
+          </Link>
+          {/* Mobile hamburger */}
+          <button
+            className="md:hidden text-on-surface p-2"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            <span className="material-symbols-outlined text-3xl">
+              {open ? 'close' : 'menu'}
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile drawer */}
+      {open && (
+        <div className="md:hidden bg-surface border-t border-outline-variant px-margin-mobile py-md flex flex-col gap-md shadow-card">
+          {links.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.to === '/'}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `text-body-md py-2 ${isActive ? 'text-primary font-semibold' : 'text-on-surface-variant'}`
+              }
+            >
+              {l.label}
+            </NavLink>
+          ))}
+          <Link
+            to="/booking"
+            onClick={() => setOpen(false)}
+            className="btn-primary mt-sm"
+          >
+            Book Now
+          </Link>
+        </div>
+      )}
+    </header>
+  )
+}
