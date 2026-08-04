@@ -51,6 +51,9 @@ export default function Navbar() {
           {user ? (
             <div className="hidden md:flex items-center gap-md">
               <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
+              {user.role === 'admin' && (
+                <NavLink to="/admin" className={linkClass}>Admin</NavLink>
+              )}
               <button onClick={handleLogout} className="text-label-md text-on-surface-variant hover:text-primary">
                 Logout
               </button>
@@ -102,9 +105,16 @@ export default function Navbar() {
           </Link>
           {user ? (
             <div className="flex items-center justify-between pt-sm border-t border-outline-variant">
-              <NavLink to="/dashboard" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
-                Dashboard
-              </NavLink>
+              <div className="flex items-center gap-md">
+                <NavLink to="/dashboard" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
+                  Dashboard
+                </NavLink>
+                {user.role === 'admin' && (
+                  <NavLink to="/admin" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
+                    Admin
+                  </NavLink>
+                )}
+              </div>
               <button onClick={handleLogout} className="text-label-md text-primary font-semibold">
                 Logout
               </button>

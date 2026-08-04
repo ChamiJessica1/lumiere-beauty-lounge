@@ -30,3 +30,9 @@ export const cancelBooking = (id) =>
   call(api.put(`/bookings/${id}`, { status: 'cancelled' }));
 
 export const deleteBooking = (id) => call(api.delete(`/bookings/${id}`));
+
+export const getAllBookingsAdmin = () => call(api.get('/admin/bookings'));
+
+export const createService = (service) => call(api.post('/services', service));
+export const updateService = (id, service) => call(api.put(`/services/${id}`, service));
+export const deleteService = (id) => call(api.delete(`/services/${id}`));
