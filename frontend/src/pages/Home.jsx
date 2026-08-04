@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { services } from '../data/services.js'
 import ServiceCard from '../components/ServiceCard.jsx'
+import { useServices } from '../hooks/useServices.js'
 
 const perks = [
   { icon: 'workspace_premium', title: 'Expert Therapists', text: 'Certified artisans with years of dedicated experience.' },
@@ -16,6 +16,7 @@ const testimonials = [
 ]
 
 export default function Home() {
+  const { services, loading } = useServices()
   const featured = services.slice(0, 3)
 
   return (
@@ -64,11 +65,15 @@ export default function Home() {
               Explore All Services →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            {featured.map((s) => (
-              <ServiceCard key={s.id} service={s} />
-            ))}
-          </div>
+          {loading ? (
+            <p className="text-center text-on-surface-variant py-lg">Loading services…</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+              {featured.map((s) => (
+                <ServiceCard key={s.id} service={s} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -11,6 +12,14 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+
+  const handleLogout = () => {
+    logout()
+    setOpen(false)
+    navigate('/')
+  }
 
   const linkClass = ({ isActive }) =>
     `text-label-md tracking-[0.3px] transition-colors duration-200 ${
@@ -39,6 +48,19 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-sm">
+          {user ? (
+            <div className="hidden md:flex items-center gap-md">
+              <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
+              <button onClick={handleLogout} className="text-label-md text-on-surface-variant hover:text-primary">
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="hidden md:flex items-center gap-md">
+              <NavLink to="/login" className={linkClass}>Login</NavLink>
+              <NavLink to="/signup" className={linkClass}>Sign Up</NavLink>
+            </div>
+          )}
           <Link to="/booking" className="hidden sm:inline-flex btn-primary h-[44px] px-6">
             Book Now
           </Link>
@@ -78,6 +100,25 @@ export default function Navbar() {
           >
             Book Now
           </Link>
+          {user ? (
+            <div className="flex items-center justify-between pt-sm border-t border-outline-variant">
+              <NavLink to="/dashboard" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
+                Dashboard
+              </NavLink>
+              <button onClick={handleLogout} className="text-label-md text-primary font-semibold">
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-md pt-sm border-t border-outline-variant">
+              <NavLink to="/login" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
+                Login
+              </NavLink>
+              <NavLink to="/signup" onClick={() => setOpen(false)} className="text-body-md text-on-surface-variant">
+                Sign Up
+              </NavLink>
+            </div>
+          )}
         </div>
       )}
     </header>

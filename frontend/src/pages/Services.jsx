@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import ServiceCard from '../components/ServiceCard.jsx'
-import { services, categories } from '../data/services.js'
+import { categories } from '../data/services.js'
+import { useServices } from '../hooks/useServices.js'
 
 export default function Services() {
   const [active, setActive] = useState('all')
   const navigate = useNavigate()
+  const { services, loading, error } = useServices()
 
   const filters = [{ id: 'all', label: 'All' }, ...categories]
   const visible =
@@ -34,22 +36,33 @@ export default function Services() {
             ))}
           </div>
 
-          {/* Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
-            {visible.map((s) => (
-              <ServiceCard
-                key={s.id}
-                service={s}
-                actionLabel="Book This"
-                onAction={() => navigate('/booking', { state: { serviceId: s.id } })}
-              />
-            ))}
-          </div>
+          {loading && (
+            <p className="text-center text-on-surface-variant py-lg">Loading services…</p>
+          )}
+          {error && (
+            <p className="text-center text-red-600 py-lg">{error}</p>
+          )}
 
-          {visible.length === 0 && (
-            <p className="text-center text-on-surface-variant py-lg">
-              No services in this category yet.
-            </p>
+          {!loading && !error && (
+            <>
+              {/* Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
+                {visible.map((s) => (
+                  <ServiceCard
+                    key={s.id}
+                    service={s}
+                    actionLabel="Book This"
+                    onAction={() => navigate('/booking', { state: { serviceId: s.id } })}
+                  />
+                ))}
+              </div>
+
+              {visible.length === 0 && (
+                <p className="text-center text-on-surface-variant py-lg">
+                  No services in this category yet.
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>

@@ -1,22 +1,27 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { categories, services, timeSlots } from '../data/services.js'
+import { categories, timeSlots } from '../data/services.js'
+import { useServices } from '../hooks/useServices.js'
+import { createBooking } from '../services/api.js'
 
 const steps = ['Category', 'Service', 'Date & Time', 'Confirm']
 
 export default function Booking() {
   const location = useLocation()
+  const { services, loading: servicesLoading } = useServices()
   const [step, setStep] = useState(0)
   const [category, setCategory] = useState(null)
   const [service, setService] = useState(null)
   const [date, setDate] = useState(null)
   const [slot, setSlot] = useState(null)
   const [confirmed, setConfirmed] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   // If arriving from a "Book This" click on the Services page, preselect.
   useEffect(() => {
     const pre = location.state?.serviceId
-    if (pre) {
+    if (pre && services.length) {
       const s = services.find((x) => x.id === pre)
       if (s) {
         setCategory(s.category)
@@ -24,7 +29,7 @@ export default function Booking() {
         setStep(2)
       }
     }
-  }, [location.state])
+  }, [location.state, services])
 
   const filteredServices = useMemo(
     () => services.filter((s) => s.category === category),
@@ -67,6 +72,24 @@ export default function Booking() {
 
   const fmtDate = (d) =>
     d ? d.toLocaleDateString('default', { weekday: 'long', month: 'long', day: 'numeric' }) : ''
+
+  const toISODate = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+  const handleConfirm = async () => {
+    setSubmitError('')
+    setSubmitting(true)
+    try {
+      await createBooking(
+        { service_id: service.id, booking_date: toISODate(date), booking_time: slot }
+      )
+      setConfirmed(true)
+    } catch (err) {
+      setSubmitError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   /* ---------- Confirmation screen ---------- */
   if (confirmed) {
@@ -162,6 +185,9 @@ export default function Booking() {
             {step === 1 && (
               <div>
                 <h2 className="text-headline-sm text-on-surface mb-md">Select a Treatment</h2>
+                {servicesLoading && (
+                  <p className="text-body-sm text-on-surface-variant">Loading treatments…</p>
+                )}
                 <div className="flex flex-col gap-md">
                   {filteredServices.map((s) => (
                     <button
@@ -267,11 +293,15 @@ export default function Booking() {
                   </div>
                 </div>
                 <button
-                  onClick={() => setConfirmed(true)}
-                  className="btn-primary w-full mt-md"
+                  onClick={handleConfirm}
+                  disabled={submitting}
+                  className={`btn-primary w-full mt-md ${submitting ? 'opacity-60 pointer-events-none' : ''}`}
                 >
-                  Confirm Booking
+                  {submitting ? 'Confirming…' : 'Confirm Booking'}
                 </button>
+                {submitError && (
+                  <p className="text-body-sm text-red-600 text-center mt-sm">{submitError}</p>
+                )}
                 <p className="text-caption text-on-surface-variant text-center mt-sm">
                   Free cancellation up to 24 hours before your appointment.
                 </p>
