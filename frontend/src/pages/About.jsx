@@ -78,7 +78,7 @@ export default function About() {
             </table>
             <p className="text-body-sm text-on-surface-variant mt-md flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-base">location_on</span>
-              Azmi Street, Mina, Tripoli, Lebanon
+              Hamra Street, Beirut, Lebanon
             </p>
           </div>
           <div className="rounded-lg overflow-hidden shadow-card bg-surface-container h-[300px] flex items-center justify-center">
