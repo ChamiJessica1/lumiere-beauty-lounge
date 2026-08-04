@@ -18,8 +18,8 @@ export default function Contact() {
 
   const info = [
     { icon: 'location_on', label: 'Hamra Street, Beirut, Lebanon' },
-    { icon: 'call', label: '+961 3 123 456' },
-    { icon: 'mail', label: 'concierge@lumierebeauty.com.lb' },
+    { icon: 'call', label: '+961 6 443 210' },
+    { icon: 'mail', label: 'hello@lumierebeauty.com.lb' },
   ]
 
   return (
