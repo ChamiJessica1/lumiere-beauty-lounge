@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import PageHeader from '../components/PageHeader.jsx'
+import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../data/services.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { STATUS_STYLES } from '../constants/bookingStatus.js'
 import {
   getAllBookingsAdmin,
+  updateBookingStatusAdmin,
   getServices,
   createService,
   updateService,
@@ -10,11 +13,21 @@ import {
 } from '../services/api.js'
 
 const emptyForm = { id: '', name: '', category: 'face', description: '', duration: '', price: '', image: '' }
+const STATUS_OPTIONS = ['pending', 'confirmed', 'completed', 'cancelled']
 
 export default function Admin() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
+
   const [bookings, setBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(true)
   const [bookingsError, setBookingsError] = useState('')
+  const [statusBusyId, setStatusBusyId] = useState(null)
 
   const [services, setServices] = useState([])
   const [servicesLoading, setServicesLoading] = useState(true)
@@ -36,6 +49,19 @@ export default function Admin() {
       setBookingsLoading(false)
     }
   }, [])
+
+  const handleStatusChange = async (id, status) => {
+    setStatusBusyId(id)
+    setBookingsError('')
+    try {
+      await updateBookingStatusAdmin(id, status)
+      await loadBookings()
+    } catch (err) {
+      setBookingsError(err.message)
+    } finally {
+      setStatusBusyId(null)
+    }
+  }
 
   const loadServices = useCallback(async () => {
     setServicesLoading(true)
@@ -119,8 +145,24 @@ export default function Admin() {
   }
 
   return (
-    <div>
-      <PageHeader title="Admin" subtitle="Manage bookings and the services catalog." />
+    <div className="min-h-screen bg-surface">
+      {/* Standalone admin top bar — intentionally not the site Navbar/Footer */}
+      <header className="bg-inverse-surface text-inverse-on-surface">
+        <div className="container-max px-margin-mobile md:px-8 h-[72px] flex items-center justify-between">
+          <div>
+            <p className="font-display text-headline-sm">Lumière Admin</p>
+            <p className="text-caption text-inverse-on-surface/70">{user?.name}</p>
+          </div>
+          <div className="flex items-center gap-md">
+            <Link to="/" className="text-label-md text-inverse-on-surface/80 hover:text-inverse-on-surface">
+              View Site
+            </Link>
+            <button onClick={handleLogout} className="text-label-md text-inverse-on-surface/80 hover:text-inverse-on-surface">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
 
       <section className="section-pad bg-surface">
         <div className="container-max max-w-4xl">
@@ -152,9 +194,17 @@ export default function Admin() {
                         <td className="p-sm text-on-surface-variant">{b.booking_date?.slice(0, 10)}</td>
                         <td className="p-sm text-on-surface-variant">{b.booking_time}</td>
                         <td className="p-sm">
-                          <span className="text-caption px-2 py-1 rounded-full bg-secondary-container text-on-secondary-container capitalize">
-                            {b.status}
-                          </span>
+                          <select
+                            value={b.status}
+                            disabled={statusBusyId === b.id}
+                            onChange={(e) => handleStatusChange(b.id, e.target.value)}
+                            className={`text-caption pl-2 pr-6 py-1 rounded-full capitalize border-0 cursor-pointer
+                              ${STATUS_STYLES[b.status] || STATUS_STYLES.pending}`}
+                          >
+                            {STATUS_OPTIONS.map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
                         </td>
                       </tr>
                     ))}

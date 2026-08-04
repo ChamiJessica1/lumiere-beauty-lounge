@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { STATUS_STYLES } from '../constants/bookingStatus.js'
 import { getMyBookings, cancelBooking, rescheduleBooking, deleteBooking } from '../services/api.js'
 
 const DEADLINE_MS = 24 * 60 * 60 * 1000
@@ -228,11 +229,7 @@ function BookingRow({ booking }) {
       </div>
       <span
         className={`text-caption px-3 py-1 rounded-full capitalize
-          ${booking.status === 'cancelled'
-            ? 'bg-red-100 text-red-600'
-            : booking.status === 'confirmed'
-              ? 'bg-tertiary-container/50 text-tertiary'
-              : 'bg-secondary-container text-on-secondary-container'}`}
+          ${STATUS_STYLES[booking.status] || STATUS_STYLES.pending}`}
       >
         {booking.status}
       </span>
