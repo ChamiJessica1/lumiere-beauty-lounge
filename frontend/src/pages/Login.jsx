@@ -19,8 +19,9 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      await login(form.email, form.password)
-      navigate(location.state?.from?.pathname || '/', { replace: true })
+      const user = await login(form.email, form.password)
+      const dest = user.role === 'admin' ? '/admin' : location.state?.from?.pathname || '/'
+      navigate(dest, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

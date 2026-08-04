@@ -24,11 +24,13 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     const { token, user } = await api.login({ email, password });
     persist({ token, user });
+    return user;
   }
 
   async function signup(name, email, password) {
     const { token, user } = await api.signup({ name, email, password });
     persist({ token, user });
+    return user;
   }
 
   function logout() {
