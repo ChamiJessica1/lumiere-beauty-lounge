@@ -1,8 +1,9 @@
 # Lumière Beauty Lounge
 
-A responsive frontend web application for a premium beauty lounge, allowing users
+A responsive web application for a premium beauty lounge, allowing users
 to browse treatments across categories (Face, Nails, Body, Hair) and book
-appointments through a multi-step booking flow.
+appointments through a multi-step booking flow. The repo is a monorepo with
+a `frontend/` (React/Vite) app and a `backend/` (Express) API.
 
 Built for **CSCI426: Advanced Web Programming — Project Phase 1**.
 
@@ -35,7 +36,8 @@ Built for **CSCI426: Advanced Web Programming — Project Phase 1**.
 ### Setup
 
 ```bash
-# 1. Install dependencies
+# 1. Install frontend dependencies
+cd frontend
 npm install
 
 # 2. Start the development server
@@ -44,10 +46,19 @@ npm run dev
 # 3. Open the printed local URL (usually http://localhost:5173)
 ```
 
+To run the backend API:
+
+```bash
+cd backend
+npm install
+npm run dev   # starts on http://localhost:4000
+```
+
 ### Build for production
 
 ```bash
-npm run build      # outputs to /dist
+cd frontend
+npm run build      # outputs to frontend/dist
 npm run preview    # preview the production build locally
 ```
 
@@ -55,40 +66,51 @@ npm run preview    # preview the production build locally
 
 ```
 lumiere/
-├── index.html
-├── tailwind.config.js      # design tokens (colors, fonts, spacing)
-├── vite.config.js
-├── vercel.json             # SPA rewrite for Vercel
-├── public/
-│   └── _redirects          # SPA rewrite for Netlify
-└── src/
-    ├── main.jsx            # entry + router provider
-    ├── App.jsx             # routes + layout shell
-    ├── index.css           # Tailwind + component classes
-    ├── data/
-    │   └── services.js     # services, staff, hours, time slots
-    ├── components/
-    │   ├── Navbar.jsx
-    │   ├── Footer.jsx
-    │   ├── ServiceCard.jsx
-    │   ├── PageHeader.jsx
-    │   └── ScrollToTop.jsx
-    └── pages/
-        ├── Home.jsx
-        ├── About.jsx
-        ├── Services.jsx
-        ├── Contact.jsx
-        └── Booking.jsx     # dynamic multi-step flow
+├── frontend/
+│   ├── index.html
+│   ├── tailwind.config.js  # design tokens (colors, fonts, spacing)
+│   ├── vite.config.js
+│   ├── vercel.json         # SPA rewrite for Vercel
+│   ├── public/
+│   │   └── _redirects      # SPA rewrite for Netlify
+│   └── src/
+│       ├── main.jsx        # entry + router provider
+│       ├── App.jsx         # routes + layout shell
+│       ├── index.css       # Tailwind + component classes
+│       ├── data/
+│       │   └── services.js # services, staff, hours, time slots
+│       ├── components/
+│       │   ├── Navbar.jsx
+│       │   ├── Footer.jsx
+│       │   ├── ServiceCard.jsx
+│       │   ├── PageHeader.jsx
+│       │   └── ScrollToTop.jsx
+│       └── pages/
+│           ├── Home.jsx
+│           ├── About.jsx
+│           ├── Services.jsx
+│           ├── Contact.jsx
+│           └── Booking.jsx # dynamic multi-step flow
+└── backend/
+    ├── package.json
+    └── src/
+        └── server.js       # Express app entry point
 ```
 
 ## Deployment
 
-The project is a static SPA and deploys to Vercel or Netlify with zero config:
+The frontend is a static SPA and deploys to Vercel or Netlify with zero config
+(set the project root/base directory to `frontend`):
 
-- **Vercel:** import the repo → framework preset "Vite" → deploy. `vercel.json`
-  handles route rewrites.
-- **Netlify:** build command `npm run build`, publish directory `dist`. The
-  `public/_redirects` file handles route rewrites.
+- **Vercel:** import the repo → root directory `frontend` → framework preset
+  "Vite" → deploy. `frontend/vercel.json` handles route rewrites.
+- **Netlify:** base directory `frontend`, build command `npm run build`,
+  publish directory `frontend/dist`. The `public/_redirects` file handles
+  route rewrites.
+
+The backend (`backend/`) is a small Express API and can be deployed separately
+(e.g. Render, Railway, Fly.io) or run locally alongside the frontend during
+development.
 
 ## Screenshots
 
@@ -101,5 +123,5 @@ The project is a static SPA and deploys to Vercel or Netlify with zero config:
 ## Notes
 
 - Images use free-license Unsplash URLs and can be swapped for your own assets.
-- This is a **frontend-only** project per the assignment scope; the contact form
-  and booking confirmation simulate submission on the client.
+- The contact form and booking confirmation currently simulate submission on
+  the client; wiring them to the `backend/` API is a natural next step.
