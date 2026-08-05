@@ -68,6 +68,8 @@ Built for **CSCI426: Advanced Web Programming — Project Phase 1**.
 cd backend
 npm install
 cp .env.example .env   # fill in DB_*, JWT_SECRET
+mysql -u root -p -e "CREATE DATABASE lumiere_db"
+mysql -u root -p lumiere_db < db/schema.sql   # creates tables + seeds services
 npm run dev             # starts on http://localhost:4000
 
 # Frontend (separate terminal)
@@ -75,6 +77,15 @@ cd frontend
 npm install
 cp .env.example .env    # VITE_API_URL should point at the backend + /api
 npm run dev              # starts on http://localhost:5173
+```
+
+`backend/db/schema.sql` creates the `users`, `services`, and `bookings`
+tables and seeds the original 15-item services catalog. New accounts are
+always created with `role = 'user'` — to grant admin access, sign up
+normally, then promote the account directly in the database:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
 ### Build for production
@@ -129,6 +140,7 @@ lumiere/
     ├── package.json
     ├── .env.example         # DB_*, JWT_SECRET
     ├── server.js            # app entry point, mounts routes + error handler
+    ├── db/schema.sql        # table definitions + services seed data
     ├── config/db.js         # MySQL pool
     ├── controllers/
     │   ├── authController.js      # signup, login
@@ -149,18 +161,42 @@ lumiere/
 ## Deployment
 
 The frontend is a static SPA and deploys to Vercel or Netlify with zero config
-(set the project root/base directory to `frontend`):
+(set the project root/base directory to `frontend`); the backend + database
+are deployed separately. **The live frontend at
+[lumiere-beauty-lounge.vercel.app](https://lumiere-beauty-lounge.vercel.app/)
+currently predates the backend integration** — it needs a redeploy once
+`VITE_API_URL` is set (see below).
 
-- **Vercel:** import the repo → root directory `frontend` → framework preset
-  "Vite" → deploy. `frontend/vercel.json` handles route rewrites. Set
-  `VITE_API_URL` to the deployed backend's URL (with `/api`).
-- **Netlify:** base directory `frontend`, build command `npm run build`,
-  publish directory `frontend/dist`. The `public/_redirects` file handles
-  route rewrites.
+### Backend + database (Railway)
 
-The backend (`backend/`) is an Express + MySQL API and deploys separately
-(e.g. Render, Railway, Fly.io) — point it at a hosted MySQL instance and set
-`DB_*`/`JWT_SECRET` in the host's environment variables.
+1. Create a Railway project → **New → Database → MySQL**. Note the
+   generated `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`,
+   `MYSQLDATABASE` values (Railway's "Connect" tab).
+2. Run the schema against that database once:
+   ```bash
+   mysql -h <MYSQLHOST> -P <MYSQLPORT> -u <MYSQLUSER> -p<MYSQLPASSWORD> <MYSQLDATABASE> < backend/db/schema.sql
+   ```
+3. Add a second service to the same project → **New → GitHub Repo** → point
+   it at this repo with root directory `backend`. Set its environment
+   variables to the DB values from step 1 (`DB_HOST`, `DB_PORT`, `DB_USER`,
+   `DB_PASSWORD`, `DB_NAME`) plus a `JWT_SECRET` and `FRONTEND_URL` (your
+   Vercel URL — CORS only allows configured origins). Railway sets `PORT`
+   automatically. Deploy, then copy the generated public domain
+   (`https://<service>.up.railway.app`).
+4. Promote your account to admin once you've signed up (see Setup above).
+
+### Frontend (Vercel)
+
+- Project root directory `frontend`, framework preset "Vite".
+  `frontend/vercel.json` handles route rewrites.
+- Set `VITE_API_URL` in the Vercel project's environment variables to the
+  Railway backend URL + `/api` (e.g. `https://<service>.up.railway.app/api`),
+  then trigger a redeploy — Vite bakes env vars in at build time, so this
+  won't take effect until the project is rebuilt.
+- **Netlify** works the same way: base directory `frontend`, build command
+  `npm run build`, publish directory `frontend/dist`, `VITE_API_URL` set in
+  site environment variables. The `public/_redirects` file handles route
+  rewrites.
 
 ## Screenshots
 
