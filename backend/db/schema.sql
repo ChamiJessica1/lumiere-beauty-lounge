@@ -1,6 +1,5 @@
 -- Lumière Beauty Lounge — database schema + seed data
--- Run against an empty `lumiere_db` database (name must match DB_NAME in .env):
---   mysql -h <host> -P <port> -u <user> -p lumiere_db < backend/db/schema.sql
+
 
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -35,8 +34,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   UNIQUE KEY uniq_service_slot (service_id, booking_date, booking_time)
 );
 
--- Seed catalog (matches the original hard-coded service list). Feel free to
--- edit/remove any of these afterwards from the admin dashboard.
+
 INSERT INTO services (id, name, category, description, duration, price, image) VALUES
   ('signature-facial', 'Signature Facial', 'face', 'A deeply restorative facial tailored to your skin''s needs.', 60, 90.00, 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80'),
   ('deep-cleanse', 'Deep Cleanse', 'face', 'Purifying treatment that detoxifies and refreshes the skin.', 45, 70.00, 'https://images.unsplash.com/photo-1552693673-1bf958298935?auto=format&fit=crop&w=800&q=80'),
@@ -55,5 +53,3 @@ INSERT INTO services (id, name, category, description, duration, price, image) V
   ('gel-removal-care', 'Gel Removal & Care', 'nails', 'Gentle soak-off removal followed by a nourishing cuticle and hand treatment.', 30, 25.00, 'https://images.unsplash.com/photo-1690749138086-7422f71dc159?auto=format&fit=crop&w=800&q=80')
 ON DUPLICATE KEY UPDATE name = VALUES(name);
 
--- To make an existing user an admin (after they've signed up normally):
---   UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
